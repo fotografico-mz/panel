@@ -1,0 +1,11 @@
+{
+  "name": "Panel Casete",
+  "short_name": "Panel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#e7dcc8",
+  "theme_color": "#e7dcc8",
+  "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
+}
