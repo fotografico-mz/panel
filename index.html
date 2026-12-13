@@ -22,6 +22,8 @@ body.noche{
   --amber:#ffa62b; --amberDim:#4a3210; --teal:#8fd8cb; --tealDim:#1f3a36;
   --s1:#f2a71b; --s2:#e8661c; --s3:#d63a24; --red:#e0352b; --glow:0 0 10px rgba(143,216,203,.4);
 }
+body.calido{ --bg:#f0d6ae; --stage:#f0d6ae; --scr:#fbeacd; --amber:#e8530f; --amberDim:#f2bf92; --teal:#1d5a50; --tealDim:#bfd0bd; --muted:#7a5d40; }
+body.muycalido{ --bg:#f2c98f; --stage:#f2c98f; --scr:#fadfb3; --amber:#ee4400; --amberDim:#f0ad78; --teal:#174f44; --tealDim:#b5c6a8; --muted:#6e4e30; }
 body.tinta{
   --bg:#efeee9; --stage:#efeee9; --scr:#f9f8f4; --ink:#111; --muted:#555;
   --amber:#111; --amberDim:#bcbab3; --teal:#111; --tealDim:#bcbab3;
@@ -325,6 +327,8 @@ footer{height:44px;display:flex;align-items:center;gap:10px;color:var(--teal)}
           <div>
             <h4>ESTILO</h4>
             <div class="seg" id="themeSeg"><button data-v="crema">Crema</button><button data-v="noche">Noche</button><button data-v="tinta">Tinta</button></div>
+            <h4>TONO (si la pantalla se ve fría)</h4>
+            <div class="seg" id="toneSeg"><button data-v="n">Normal</button><button data-v="c">Cálido</button><button data-v="cc">Muy cálido</button></div>
             <h4>DE NOCHE</h4>
             <div class="seg" id="nightSeg"><button data-v="dim">Atenuar</button><button data-v="clock">Solo hora</button><button data-v="none">Nada</button></div>
             <div class="row" style="margin-bottom:10px;font-size:13px">De <select class="sel" id="nFrom"></select> a <select class="sel" id="nTo"></select> h</div>
@@ -353,7 +357,7 @@ footer{height:44px;display:flex;align-items:center;gap:10px;color:var(--teal)}
   <div id="night"><div class="t" id="nT">--:--</div><div class="d" id="nD"></div></div>
   <div id="ring"><div class="t" id="rT">07:30</div><div class="label" style="font-size:16px">Buen día, Mauro</div><div class="hint"><span style="color:var(--red)">●</span> Botón rojo: apagar · 2 veces: +10 min</div>
     <div class="row"><button class="big on" id="rOff">APAGAR</button><button class="big" id="rSnooze">+10 MIN</button></div></div>
-  <div id="calibPad"><b>ENCUADRE</b><span>Mové y ajustá hasta que el borde rojo calce en la ventana</span>
+  <div id="calibPad"><b>ENCUADRE</b><span>▲▼◀▶ mover · − + tamaño · ⇤ ⇥ más angosto / más ancho</span><span>Ajustá hasta que el borde rojo calce en la ventana</span>
     <div class="g"><button data-c="s-">−</button><button data-c="u">▲</button><button data-c="s+">+</button>
     <button data-c="l">◀</button><button data-c="0">⟲</button><button data-c="r">▶</button>
     <button data-c="w-">⇤</button><button data-c="d">▼</button><button data-c="w+">⇥</button></div>
@@ -378,8 +382,10 @@ function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"
 /* ---------- escalado al tamaño de la pantalla ---------- */
 let cal = store.get("cal", {x:0, y:0, s:1, w:1});
 function fit(){
-  const base = Math.min(innerWidth/800, innerHeight/480);
-  $("stage").style.transform = "translate(calc(-50% + "+cal.x+"px), calc(-50% + "+cal.y+"px)) scale("+(base*cal.s*cal.w)+","+(base*cal.s)+")";
+  const W = Math.round(800*cal.w), st=$("stage");
+  st.style.width = W+"px";
+  const base = Math.min(innerWidth/W, innerHeight/480);
+  st.style.transform = "translate(calc(-50% + "+cal.x+"px), calc(-50% + "+cal.y+"px)) scale("+(base*cal.s)+")";
 }
 addEventListener("resize", fit); fit();
 
@@ -400,11 +406,14 @@ const ticks=$("ticks"); for(let i=0;i<12;i++) ticks.appendChild(document.createE
 function greet(h){ return h<6?"Buenas noches, Mauro":h<13?"Buen día, Mauro":h<20?"Buenas tardes, Mauro":"Buenas noches, Mauro"; }
 
 /* ---------- tema y noche ---------- */
-let cfg = Object.assign({theme:"crema", night:"dim", from:23, to:7, av:80}, store.get("cfg", {}));
+let cfg = Object.assign({theme:"crema", night:"dim", from:23, to:7, av:80, tone:"n"}, store.get("cfg", {}));
 function applyCfg(){
   if(cfg.theme==="retro") cfg.theme="crema";
   document.body.classList.toggle("tinta", cfg.theme==="tinta");
   document.body.classList.toggle("noche", cfg.theme==="noche");
+  document.body.classList.toggle("calido", cfg.theme==="crema" && cfg.tone==="c");
+  document.body.classList.toggle("muycalido", cfg.theme==="crema" && cfg.tone==="cc");
+  document.querySelectorAll("#toneSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===cfg.tone));
   document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===cfg.theme));
   document.querySelectorAll("#nightSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===cfg.night));
   store.set("cfg", cfg);
@@ -414,6 +423,7 @@ $("nFrom").value=cfg.from; $("nTo").value=cfg.to;
 $("nFrom").onchange=e=>{cfg.from=+e.target.value; applyCfg();};
 $("nTo").onchange=e=>{cfg.to=+e.target.value; applyCfg();};
 document.querySelectorAll("#themeSeg button").forEach(b=>b.onclick=()=>{cfg.theme=b.dataset.v; applyCfg();});
+document.querySelectorAll("#toneSeg button").forEach(b=>b.onclick=()=>{cfg.tone=b.dataset.v; applyCfg();});
 document.querySelectorAll("#nightSeg button").forEach(b=>b.onclick=()=>{cfg.night=b.dataset.v; applyCfg();});
 applyCfg();
 let wakeUntil = 0; // al tocar de noche, muestra el panel 30 s
@@ -677,7 +687,7 @@ document.querySelectorAll("#calibPad [data-c]").forEach(b=>b.onclick=()=>{
   const c=b.dataset.c;
   if(c==="u") cal.y-=3; if(c==="d") cal.y+=3; if(c==="l") cal.x-=3; if(c==="r") cal.x+=3;
   if(c==="s+") cal.s=Math.min(1.3,cal.s+.01); if(c==="s-") cal.s=Math.max(.6,cal.s-.01);
-  if(c==="w+") cal.w=Math.min(1.3,cal.w+.01); if(c==="w-") cal.w=Math.max(.7,cal.w-.01);
+  if(c==="w+") cal.w=Math.min(1.6,cal.w+.02); if(c==="w-") cal.w=Math.max(1,cal.w-.02);
   if(c==="0") cal={x:0,y:0,s:1,w:1};
   if(c==="ok"){ $("calibPad").classList.remove("on"); $("stage").classList.remove("calib"); }
   store.set("cal",cal); fit();
