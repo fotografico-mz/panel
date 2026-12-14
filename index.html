@@ -93,8 +93,13 @@ footer{height:30px;flex:none;display:flex;align-items:center;gap:14px;font:700 1
 /* Casete */
 .cas{position:relative;flex:none}
 .cas svg{width:100%;height:auto}
-.lab{color:var(--ink)!important;position:absolute;left:7%;right:7%;top:9%;height:26%;display:flex;align-items:center;justify-content:center;
-  font-family:var(--big);font-weight:700;white-space:nowrap;overflow:hidden;color:var(--ink);padding:0 4%}
+.c-body{fill:#d9631c;fill:var(--or);stroke:#1f1712;stroke:var(--ink);stroke-width:6}
+.c-foot{fill:rgba(0,0,0,.12);stroke:#1f1712;stroke:var(--ink);stroke-width:5}
+.c-dot{fill:#1f1712;fill:var(--ink)}
+.labbox{position:absolute;left:5.4%;right:5.4%;top:7.3%;height:29%;background:#fffdf8;border:3px solid #1f1712;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 4%;
+  background-image:linear-gradient(transparent 32%,#e3d5bd 32%,#e3d5bd calc(32% + 2px),transparent calc(32% + 2px),transparent 74%,#e3d5bd 74%,#e3d5bd calc(74% + 2px),transparent calc(74% + 2px))}
+.lab{position:relative;color:#111;font-family:var(--big);font-weight:700;text-align:center;overflow:hidden;width:100%;max-height:100%;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .reel{transform-box:fill-box;transform-origin:center}
 body.playing .reel{animation:spin 2.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -247,17 +252,15 @@ body.sp-off .p-empty{display:flex}
 <template id="tplCas">
   <div class="cas">
     <svg viewBox="0 0 560 330">
-      <rect x="3" y="3" width="554" height="324" rx="24" fill="var(--or)" stroke="var(--ink)" stroke-width="6"/>
-      <rect x="30" y="24" width="500" height="96" rx="8" fill="var(--win)" stroke="var(--ink)" stroke-width="4"/>
-      <g stroke="var(--line)" stroke-width="2"><line x1="50" y1="56" x2="510" y2="56"/><line x1="50" y1="96" x2="510" y2="96"/></g>
-      <rect x="100" y="144" width="360" height="110" rx="55" fill="#2a1d10"/>
-      <g class="reel"><circle cx="175" cy="199" r="38" fill="none" stroke="#f2c28c" stroke-width="5"/><circle cx="175" cy="199" r="12" fill="#f2c28c"/><path d="M175 161v16M142 218l14-8M208 218l-14-8" stroke="#f2c28c" stroke-width="5"/></g>
-      <g class="reel"><circle cx="385" cy="199" r="38" fill="none" stroke="#f2c28c" stroke-width="5"/><circle cx="385" cy="199" r="12" fill="#f2c28c"/><path d="M385 161v16M352 218l14-8M418 218l-14-8" stroke="#f2c28c" stroke-width="5"/></g>
-      <rect x="235" y="186" width="90" height="26" rx="3" fill="#5a3a1a"/>
-      <path d="M120 327l26-48h268l26 48" fill="rgba(0,0,0,.12)" stroke="var(--ink)" stroke-width="5"/>
-      <circle cx="220" cy="305" r="7" fill="var(--ink)"/><circle cx="340" cy="305" r="7" fill="var(--ink)"/>
+      <rect x="3" y="3" width="554" height="324" rx="24" class="c-body"/>
+      <rect x="100" y="144" width="360" height="110" rx="55" style="fill:#2a1d10"/>
+      <g class="reel"><circle cx="175" cy="199" r="38" style="fill:none;stroke:#f2c28c;stroke-width:5"/><circle cx="175" cy="199" r="12" style="fill:#f2c28c"/><path d="M175 161v16M142 218l14-8M208 218l-14-8" style="stroke:#f2c28c;stroke-width:5"/></g>
+      <g class="reel"><circle cx="385" cy="199" r="38" style="fill:none;stroke:#f2c28c;stroke-width:5"/><circle cx="385" cy="199" r="12" style="fill:#f2c28c"/><path d="M385 161v16M352 218l14-8M418 218l-14-8" style="stroke:#f2c28c;stroke-width:5"/></g>
+      <rect x="235" y="186" width="90" height="26" rx="3" style="fill:#5a3a1a"/>
+      <path d="M120 327l26-48h268l26 48" class="c-foot"/>
+      <circle cx="220" cy="305" r="7" class="c-dot"/><circle cx="340" cy="305" r="7" class="c-dot"/>
     </svg>
-    <div class="lab t-title">—</div>
+    <div class="labbox"><div class="lab t-title">—</div></div>
   </div>
 </template>
 
@@ -466,9 +469,9 @@ function fit(){
 }
 addEventListener("resize", fit);
 function fitLabels(){
-  $$(".lab").forEach(l=>{ const w=l.parentElement.clientWidth; if(!w) return;
+  $$(".lab").forEach(l=>{ const box=l.parentElement, w=box.parentElement.clientWidth; if(!w) return;
     let fs=Math.round(w*0.105); l.style.fontSize=fs+"px";
-    while(l.scrollWidth>l.clientWidth && fs>12){ fs-=2; l.style.fontSize=fs+"px"; } });
+    while((l.scrollHeight>box.clientHeight-4 || l.scrollWidth>l.clientWidth) && fs>18){ fs-=2; l.style.fontSize=fs+"px"; } });
 }
 
 /* ---------- configuración ---------- */
@@ -746,7 +749,8 @@ let lastTitle="";
 function renderTrack(){
   const it=sp.item; if(!it) return;
   const artist = it.artists ? it.artists.map(a=>a.name).join(", ") : (it.show?it.show.name:"");
-  setT("t-title", it.name); setT("t-title2", it.name); setT("t-artist", artist);
+  const short = it.name.replace(/\s*[\(\[][^\)\]]*[\)\]]/g,"").replace(/\s+-\s+.*$/,"").trim() || it.name;
+  setT("t-title", short); setT("t-title2", it.name); setT("t-artist", artist);
   setT("t-device", sp.device ? "· en "+sp.device : ""); setT("t-dev2", (sp.device||"—").toUpperCase());
   $("spDev").textContent="SPOTIFY · "+(sp.device||"").toUpperCase();
   document.body.classList.toggle("playing", sp.playing);
