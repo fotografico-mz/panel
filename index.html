@@ -10,7 +10,7 @@
 <title>Panel Casete</title>
 <style>
 :root{
-  --bg:#e7dcc8; --win:#f7f1e6; --ink:#2b211b; --muted:#8a7a66; --line:#d3c6ae;
+  --bg:#e7dcc8; --win:#f7f1e6; --ink:#1f1712; --muted:#5f5040; --line:#d3c6ae;
   --or:#d9631c; --orl:#ecd3b6; --teal:#2f6b62; --teall:#c6d6cc;
   --s1:#e6a21c; --s2:#e0701e; --s3:#c8402c; --red:#d63a24;
   --big:"sans-serif-condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif;
@@ -93,7 +93,7 @@ footer{height:30px;flex:none;display:flex;align-items:center;gap:14px;font:700 1
 /* Casete */
 .cas{position:relative;flex:none}
 .cas svg{width:100%;height:auto}
-.lab{position:absolute;left:7%;right:7%;top:9%;height:26%;display:flex;align-items:center;justify-content:center;
+.lab{color:var(--ink)!important;position:absolute;left:7%;right:7%;top:9%;height:26%;display:flex;align-items:center;justify-content:center;
   font-family:var(--big);font-weight:700;white-space:nowrap;overflow:hidden;color:var(--ink);padding:0 4%}
 .reel{transform-box:fill-box;transform-origin:center}
 body.playing .reel{animation:spin 2.4s linear infinite}
@@ -136,9 +136,10 @@ body.sp-off .p-empty{display:flex}
 #vGeneral{gap:12px}
 #vGeneral .gl{width:52%;flex:none}
 .gnow{font:700 12px var(--mono);letter-spacing:.2em;color:var(--muted)}
-#vGeneral .gtitle{font-size:46px;line-height:1.05;text-align:center;color:var(--ink);font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
-.gart{font-size:26px;color:var(--or);font-weight:700;margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#vGeneral .gtitle{font-size:46px;line-height:1.05;text-align:center;color:var(--ink)!important;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.gart{font-size:26px;color:var(--ink);font-weight:400;margin-top:-6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .geq .eq i{width:9px}.geq .eq b{height:6px}
+#vGeneral .ctl{gap:12px}
 #vGeneral .gl .wbody{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 22px}
 #vGeneral .gr{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
 #vGeneral .gr .win{flex:none}
@@ -711,13 +712,19 @@ async function checkLiked(id){
   const r=await api("GET","/me/tracks/contains?ids="+id);
   if(r.status===200 && Array.isArray(r.json)){ sp.liked=!!r.json[0]; renderTrack(); }
 }
+let emptyPolls=0;
 async function poll(){
   if(DEMO) return;
   if(!tok){ setPlayerState("off"); return; }
   try{
     const r=await api("GET","/me/player");
-    if(r.status===204 || !r.json){ sp.playing=false; setPlayerState(sp.item?"on":"idle"); return; }
-    if(r.status!==200){ setPlayerState(r.status===401?"off":"idle"); return; }
+    if(r.status===401){ setPlayerState("off"); return; }
+    if(r.status===204){                       // sin reproducción: lo confirmamos 3 veces seguidas
+      if(++emptyPolls>=3){ sp.playing=false; setPlayerState(sp.item?"on":"idle"); }
+      return;
+    }
+    if(r.status!==200 || !r.json) return;     // error puntual (red, límite): se mantiene lo último
+    emptyPolls=0;
     const j=r.json;
     sp.item=j.item; sp.playing=j.is_playing; sp.prog=j.progress_ms||0; sp.dur=j.item?j.item.duration_ms:0; sp.at=Date.now();
     sp.device=j.device?j.device.name:""; sp.vol=j.device?j.device.volume_percent:null; sp.canVol=!!(j.device&&j.device.supports_volume!==false);
@@ -827,8 +834,8 @@ window.onRedButton = redPress;
 if(F){ try{ F.bind("volumeDown","window.onRedButton()"); setTabletVol(cfg.av); }catch(e){} }
 document.addEventListener("keydown", e=>{ if(e.target.tagName==="INPUT") return; if(e.key==="AudioVolumeDown"||e.key==="VolumeDown"||e.key==="r"){ e.preventDefault(); redPress(); } });
 let lastBright=null;
-function brightness(night){
-  if(!F) return; const v = night ? 1 : -1;
+function brightness(v){
+  if(!F) return;
   if(v!==lastBright){ lastBright=v; try{ F.setScreenBrightness(v); }catch(e){} }
 }
 $("fsBtn").onclick=()=>{ const d=document.documentElement; (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);
@@ -843,6 +850,7 @@ keepAwake();
 $("night").onclick=e=>{ e.stopPropagation(); wake(); };
 
 /* ---------- bucle principal ---------- */
+let wasPlaying=false;
 function tick(){
   const d=new Date(), h=d.getHours(), hm=pad(h)+'<i>:</i>'+pad(d.getMinutes());
   setH("t-hm", hm);
@@ -853,10 +861,14 @@ function tick(){
   if(cur==="vMusic"||cur==="vGeneral") eqStep(sp.playing && !document.body.classList.contains("sp-off"));
   const ringing=$("ring").classList.contains("on");
   if(ringing) sleepOn=false;
-  const night = !ringing && (sleepOn || (isNight(h) && Date.now()>wakeUntil && cfg.night!=="none"));
+  // si arranca un tema, el panel se despierta solo (también desde REPOSO)
+  if(sp.playing && tok && !wasPlaying){ sleepOn=false; if(HOMEVIEWS.indexOf(cur)>=0 && cfg.home!=="vGeneral"){ manualUntil=0; show("vMusic",true); } }
+  wasPlaying = !!(sp.playing && tok);
+  const musicOn = !!(tok && sp.item && (sp.playing || Date.now()-lastPlayAt<120000));
+  const night = !ringing && (sleepOn || (isNight(h) && Date.now()>wakeUntil && cfg.night!=="none" && !musicOn));
   const tenue = night && (sleepOn || cfg.night==="clock");
   $("dim").style.opacity = (night && !tenue) ? .55 : 0;
-  brightness(night);
+  brightness(night ? 1 : (isNight(h) && musicOn ? 40 : -1));   // de noche con música: brillo bajo
   $("night").classList.toggle("on", tenue);
   document.body.style.background = tenue ? "#000" : "";
   if(tenue){ closeMenu(); $("volPop").classList.remove("on"); }
