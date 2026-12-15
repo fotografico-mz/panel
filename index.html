@@ -93,12 +93,7 @@ footer{height:30px;flex:none;display:flex;align-items:center;gap:14px;font:700 1
 /* Casete */
 .cas{position:relative;flex:none}
 .cas svg{width:100%;height:auto}
-.c-body{fill:#d9631c;fill:var(--or);stroke:#1f1712;stroke:var(--ink);stroke-width:6}
-.c-foot{fill:rgba(0,0,0,.12);stroke:#1f1712;stroke:var(--ink);stroke-width:5}
-.c-dot{fill:#1f1712;fill:var(--ink)}
-.labbox{position:absolute;left:5.4%;right:5.4%;top:7.3%;height:29%;background:#fffdf8;border:3px solid #1f1712;border-radius:6px;
-  display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 4%;
-  background-image:linear-gradient(transparent 32%,#e3d5bd 32%,#e3d5bd calc(32% + 2px),transparent calc(32% + 2px),transparent 74%,#e3d5bd 74%,#e3d5bd calc(74% + 2px),transparent calc(74% + 2px))}
+.labbox{position:absolute;left:10%;right:10%;top:11%;height:32%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .lab{position:relative;color:#111;font-family:var(--big);font-weight:700;text-align:center;overflow:hidden;width:100%;max-height:100%;line-height:1.05;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .reel{transform-box:fill-box;transform-origin:center}
 body.playing .reel{animation:spin 2.4s linear infinite}
@@ -133,7 +128,7 @@ body.sp-off .p-empty{display:flex}
 /* MÚSICA */
 #vMusic .wbody{display:flex;align-items:center;gap:14px;padding:6px 16px 8px}
 #vMusic .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px}
-#vMusic .cas{width:330px}
+#vMusic .cas{width:340px}
 .art{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .art .m{color:var(--muted)}
 
@@ -214,10 +209,11 @@ body.sp-off .p-empty{display:flex}
 #ring .key{height:84px;width:250px;font-size:24px}
 #ring .hint{font:16px var(--mono)}
 #dim{position:absolute;inset:0;z-index:50;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
-#night{position:absolute;inset:-40px;z-index:55;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000;color:#4a3d2e}
+#night{position:absolute;inset:-40px;z-index:55;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000;color:#241b14}
+#night.black #nT,#night.black #nD{display:none}
 #night.on{display:flex}
-#nT{font-size:250px;font-weight:700;line-height:1}
-#nD{font-size:28px}
+#nT{font-size:200px;font-weight:700;line-height:1}
+#nD{font-size:24px}
 #calibPad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;display:none;flex-direction:column;align-items:center;gap:8px;
   background:var(--win);border:3px solid var(--red);border-radius:8px;padding:12px;font:13px var(--mono);text-align:center}
 #calibPad.on{display:flex}
@@ -251,14 +247,18 @@ body.sp-off .p-empty{display:flex}
 
 <template id="tplCas">
   <div class="cas">
-    <svg viewBox="0 0 560 330">
-      <rect x="3" y="3" width="554" height="324" rx="24" class="c-body"/>
-      <rect x="100" y="144" width="360" height="110" rx="55" style="fill:#2a1d10"/>
-      <g class="reel"><circle cx="175" cy="199" r="38" style="fill:none;stroke:#f2c28c;stroke-width:5"/><circle cx="175" cy="199" r="12" style="fill:#f2c28c"/><path d="M175 161v16M142 218l14-8M208 218l-14-8" style="stroke:#f2c28c;stroke-width:5"/></g>
-      <g class="reel"><circle cx="385" cy="199" r="38" style="fill:none;stroke:#f2c28c;stroke-width:5"/><circle cx="385" cy="199" r="12" style="fill:#f2c28c"/><path d="M385 161v16M352 218l14-8M418 218l-14-8" style="stroke:#f2c28c;stroke-width:5"/></g>
-      <rect x="235" y="186" width="90" height="26" rx="3" style="fill:#5a3a1a"/>
-      <path d="M120 327l26-48h268l26 48" class="c-foot"/>
-      <circle cx="220" cy="305" r="7" class="c-dot"/><circle cx="340" cy="305" r="7" class="c-dot"/>
+    <svg viewBox="0 0 560 340">
+      <rect x="2" y="2" width="556" height="336" rx="18" style="fill:#1f1d1c"/>
+      <g style="fill:#8d8a85"><circle cx="20" cy="20" r="7"/><circle cx="540" cy="20" r="7"/><circle cx="20" cy="320" r="7"/><circle cx="540" cy="320" r="7"/></g>
+      <g style="stroke:#3a3836;stroke-width:2"><path d="M15 20h10M20 15v10M535 20h10M540 15v10M15 320h10M20 315v10M535 320h10M540 315v10"/></g>
+      <rect x="40" y="30" width="480" height="212" rx="10" style="fill:#efe6d2"/>
+      <path d="M40 168h480v64a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10z" style="fill:#e07a2e"/>
+      <rect x="150" y="155" width="260" height="70" rx="16" style="fill:#1f1d1c"/>
+      <g class="reel"><circle cx="200" cy="190" r="25" style="fill:#e4e0d8"/><circle cx="200" cy="190" r="12" style="fill:#1f1d1c"/><circle cx="200" cy="190" r="5" style="fill:#e4e0d8"/><path d="M200 178v5M200 197v5M188 190h5M212 190h-5" style="stroke:#e4e0d8;stroke-width:3"/></g><g class="reel"><circle cx="360" cy="190" r="25" style="fill:#e4e0d8"/><circle cx="360" cy="190" r="12" style="fill:#1f1d1c"/><circle cx="360" cy="190" r="5" style="fill:#e4e0d8"/><path d="M360 178v5M360 197v5M348 190h5M372 190h-5" style="stroke:#e4e0d8;stroke-width:3"/></g>
+      <rect x="240" y="173" width="80" height="34" rx="4" style="fill:#f4f1ea"/>
+      <rect x="240" y="173" width="38" height="34" rx="4" style="fill:#4a2a17"/>
+      <path d="M150 338l20-80h220l20 80" style="fill:none;stroke:#55524e;stroke-width:3"/>
+      <g style="fill:#f4f1ea"><circle cx="210" cy="304" r="10"/><circle cx="350" cy="304" r="10"/><rect x="238" y="297" width="16" height="13" rx="3"/><rect x="306" y="297" width="16" height="13" rx="3"/></g>
     </svg>
     <div class="labbox"><div class="lab t-title">—</div></div>
   </div>
@@ -383,7 +383,7 @@ body.sp-off .p-empty{display:flex}
           </div>
           <div>
             <h4>DE NOCHE</h4>
-            <div class="seg" id="nightSeg"><button class="key t" data-v="clock">RELOJ TENUE</button><button class="key t" data-v="dim">ATENUAR</button><button class="key t" data-v="none">NADA</button></div>
+            <div class="seg" id="nightSeg"><button class="key t" data-v="off">APAGADA</button><button class="key t" data-v="clock">RELOJ MÍNIMO</button><button class="key t" data-v="none">NADA</button></div>
             <div class="row" style="margin-top:8px;font:15px var(--mono)">De <select class="sel" id="nFrom"></select> a <select class="sel" id="nTo"></select> h</div>
             <h4>VOLUMEN DE LA ALARMA</h4>
             <div class="seg" id="avSeg"><button class="key t" data-v="40">40</button><button class="key t" data-v="60">60</button><button class="key t" data-v="80">80</button><button class="key t" data-v="100">100</button></div>
@@ -391,6 +391,7 @@ body.sp-off .p-empty{display:flex}
             <div class="seg"><button class="key" id="calBtn">ENCUADRE</button><button class="key" id="fsBtn">COMPLETA</button></div>
             <p id="fullyState" style="margin-top:8px">Fully: —</p>
             <p id="wlState">Mantener encendida: —</p>
+            <p style="color:var(--muted)">Versión 6 · 15 dic 2026</p>
           </div>
         </div>
       </div>
@@ -475,8 +476,8 @@ function fitLabels(){
 }
 
 /* ---------- configuración ---------- */
-let cfg = Object.assign({night:"clock", from:23, to:7, av:80, tone:"n", home:"vClock"}, store.get("cfg", {}));
-if(!cfg.v4){ cfg.v4=1; cfg.night="clock"; }
+let cfg = Object.assign({night:"off", from:23, to:7, av:80, tone:"n", home:"vClock"}, store.get("cfg", {}));
+if(!cfg.v6){ cfg.v6=1; cfg.night="off"; }
 function segMark(id, val){ $$("#"+id+" .key").forEach(b=>b.classList.toggle("on", String(b.dataset.v)===String(val))); }
 function applyCfg(){
   document.body.classList.toggle("calido", cfg.tone==="c");
@@ -569,7 +570,7 @@ function beep(level){
   }
 }
 function startRing(){
-  unlockAudio(); setTabletVol(cfg.av); try{ F && F.turnScreenOn(); }catch(e){}
+  unlockAudio(); setTabletVol(cfg.av); screenIsOn=false; screenPower(true);
   sleepOn=false; $("ring").classList.add("on"); $("rT").textContent=pad(new Date().getHours())+":"+pad(new Date().getMinutes());
   let n=0; clearInterval(ringLoop); ringLoop=setInterval(()=>{ beep(Math.min(1,n/20)); n++; if(n>300) stopRing(); }, 1000);
 }
@@ -831,13 +832,18 @@ function redPress(){
 }
 function redAction(dbl){
   if($("ring").classList.contains("on")){ if(dbl) $("rSnooze").click(); else $("rOff").click(); return; }
-  if($("night").classList.contains("on") || +$("dim").style.opacity>0){ wake(); return; }
+  if($("night").classList.contains("on")){ wake(); screenPower(true); return; }
   if(dbl) ACTIONS.next(); else ACTIONS.play();
 }
 window.onRedButton = redPress;
 if(F){ try{ F.bind("volumeDown","window.onRedButton()"); setTabletVol(cfg.av); }catch(e){} }
 document.addEventListener("keydown", e=>{ if(e.target.tagName==="INPUT") return; if(e.key==="AudioVolumeDown"||e.key==="VolumeDown"||e.key==="r"){ e.preventDefault(); redPress(); } });
-let lastBright=null;
+let lastBright=null, screenIsOn=true;
+function screenPower(on){
+  if(!F || on===screenIsOn) return;
+  screenIsOn=on;
+  try{ if(on){ F.turnScreenOn(); } else { F.turnScreenOff(true); } }catch(e){}   // true = la página sigue funcionando
+}
 function brightness(v){
   if(!F) return;
   if(v!==lastBright){ lastBright=v; try{ F.setScreenBrightness(v); }catch(e){} }
@@ -870,10 +876,13 @@ function tick(){
   wasPlaying = !!(sp.playing && tok);
   const musicOn = !!(tok && sp.item && (sp.playing || Date.now()-lastPlayAt<120000));
   const night = !ringing && (sleepOn || (isNight(h) && Date.now()>wakeUntil && cfg.night!=="none" && !musicOn));
-  const tenue = night && (sleepOn || cfg.night==="clock");
-  $("dim").style.opacity = (night && !tenue) ? .55 : 0;
-  brightness(night ? 1 : (isNight(h) && musicOn ? 40 : -1));   // de noche con música: brillo bajo
+  const mode = (cfg.night==="none") ? "off" : cfg.night;     // REPOSO manual con "NADA" elegido: apaga igual
+  const tenue = night;
+  $("dim").style.opacity = 0;
+  brightness(night ? 0 : (isNight(h) && musicOn ? 40 : -1));   // de noche con música: brillo bajo
   $("night").classList.toggle("on", tenue);
+  $("night").classList.toggle("black", tenue && mode==="off");
+  screenPower(!(tenue && mode==="off"));
   document.body.style.background = tenue ? "#000" : "";
   if(tenue){ closeMenu(); $("volPop").classList.remove("on"); }
   $("nT").textContent=pad(h)+":"+pad(d.getMinutes()); $("nD").textContent=alarm.on?"⏰ "+pad(alarm.h)+":"+pad(alarm.m):"";
